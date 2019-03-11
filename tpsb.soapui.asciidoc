@@ -1,0 +1,7 @@
+= tpsb.soapui
+
+----
+A TPSB wrapper for SoapUI projects 
+----
+
+
