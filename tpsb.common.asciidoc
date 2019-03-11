@@ -1,0 +1,35 @@
+= tpsb.common
+
+tpsb.common contains the basic infrastructure to create TestBuilder. 
+
+== Verwendung
+
+=== Annotations
+
+==== TpsbApplication
+
+Mit der Annotation wird eine Klasse als TPSB Applikation markiert
+
+==== TpsbBuilder
+
+Mit der Annotation TpsbBuilder wird eine Klasse als TPSB Builder markiert.
+
+==== TpsbIgnore
+
+Ignoriere Test/Methode.
+
+==== TpsbMetaMethod
+
+Markiert eine Methode innerhalb eines TestBuilders, die gleichzeitig als Testablauf in Form einer TPSB-Testscenarios dokumentiert wird.
+
+==== Interfaces
+
+Die Verwendung von Interfaces ist für TPSB nicht Voraussetzung.
+
+==== TestBuilder
+
+Das Interface TestBuilder ist das Basisinterface für TestBuilder und TestApplication.
+
+==== Basisklassen
+
+Als BasisKlasse kann der CommonTestBuilder verwendet werden.
