@@ -1,0 +1,31 @@
+= TPSB
+
+
+""
+TPSB is a testframework to write readable unit tests. 
+
+TPSB was originally developed in a research project "Test- und Prototypgenerierung aus Szenarien für hochagile Businessprozesse".
+""
+ 
+
+== Resources
+
+[cols="1,1"]
+|===
+| Maven Repo
+| http://repo1.maven.org/maven2/de/micromata/mgc/ 
+| Git
+| https://github.com/micromata/tpsb
+| Issues
+| https://github.com/micromata/tpsb/issues
+|===
+ 
+
+
+== Support
+
+Please open your Issue https://github.com/micromata/tpsb/issues for bug reports.
+
+== License
+
+TPSB is released unter the Apache 2.0 License. See https://www.apache.org/licenses/LICENSE-2.0.html|https://www.apache.org/licenses/LICENSE-2.0.html|class=gwikiGlobalLink
