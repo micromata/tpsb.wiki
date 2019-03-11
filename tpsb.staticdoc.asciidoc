@@ -131,3 +131,31 @@ public class StaticDocGenerator {
 
 Hier weren beim Parsen der Testbuilder zusätzlich zu den im Projekt vorhanden projektspezifischen Testbuildern auch diejenigen aus den Jar-Dateien my-library-sources1.jar und my-library-sources2.jar verwendet.
 Es können auch eigene SourceFileRepositories implementiert werden. Diese müssen das Interface de.micromata.tpsb.doc.sources.ISourceFileRepository implementieren.
+
+=== Konfiguration Renderer
+
+Aktuell stehen im Projekt 2 Renderer zur Verfügung:
+
+==== VelocityRenderer
+
+Standardmäßig wird der VelocityRenderer verwendet, welcher einen HTML Report erzeugt. Als Templates werden standardmäßig die im Projekt mitgelieferten defaultTemplate.vm und defaultIdxTemplate.vm verwendet. Es können jedoch auch eigene Velocity Templates konfiguriert werden:
+
+[source,java]
+----
+ParserConfig tCfg = new ParserConfig.Builder() //
+                .addSourceFileRespository(new FileSystemSourceFileRepository("src/test/java")) //
+                .addSourceFileFilter(new MatcherSourceFileFilter("*Test,*TestCase")) //
+                .projectName("Sample TPSB Project") //
+                .reportRenderer(new VelocityRenderer("myIndexTemplate.vm", "myTemplate.vm"))
+                .build();
+----
+
+Beim VelocityRenderer wird pro Test-Klasse ein eigenes HTML herausgeschrieben. Eine Übersicht über alle im Projekt vorhandenen Tests kann anhand eines Index-Templates erreicht werden.
+
+=== Genrerierung statischer Test-Report
+Nach Ausführung des oben definierten StaticDocGenerator im zu analysierenden Projekt werden folgende Dateien im Workspace angelegt:
+
+* PROJEKT_ROOT/target/.tpsb/data_testBuilder.xml: geparste Rohdaten zu den Testbuilder im XML-Format
+* PROJEKT_ROOT/target/.tpsb/data_testReport.xml: geparste Rohdaten zu den Testcases im XML-Format
+* PROJEKT_ROOT/target/tpsb-reports/index.html: Erzeugte Report Index-Seite
+* PROJEKT_ROOT/target/tpsb-reports/JUNIT_TEST_KLASSENNAME.html: Pro Testklasse eine erzeugte Doku-Seite
