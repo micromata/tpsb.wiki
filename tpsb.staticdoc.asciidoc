@@ -1,0 +1,63 @@
+= tpsb.staticdoc
+
+----
+Generate HTML documentation about the TPSB Unit Tests. 
+----
+
+== Usage 
+
+Mit dem static-doc-Projekt von TPSB können statische Test-Reports über die in einem Projekt befindlichen JUnit Tests automatisiert generiert werden. Bedingung ist, dass bei der Erstellung von Tests Gebrauch von dem Testbuilder-Konzept gemacht wird. Zur Generierung der statischen Dokumentation werden die Java-Quell-Dateien der Testbuilder als auch JUnit-Tests im Projekt geparst, ausgewertet und in eine lesbare Dokumentationsform umgewandelt.
+
+== Kommandozeilen Werkzeug
+
+Im Projekt gibt es die Main-Klasse de.micromata.tpsb.doc.StaticTestDocGenerator.
+Sie hat folgende Parameter:
+
+* --test-input,-ti <Directory>: Projektverzeichnis, die die Quellen enthält, die geparst werden können
+* --output-path, -op <Director>:  tpsbrep Ausgabeverzeichnis, in denen das geparste Ergebnis gespeichert werden soll.
+
+Diese Option kann man mehrfach angeben. Die weiteren Verzeichnisse werden als tpsbrepo includes verwendet
+
+* --singlexml <true|false>: Default ist false. Wenn auf true gesetzt, erzeugt nicht für jeden geparsten Test und Builder eine eigene XML-Datei, sondern eine jeweils für alle Tests und Builder.
+
+=== Konfiguration
+
+Für die Erzeugung der Testdokumentation sind folgende Konfigurationen notwendig:
+
+. Testbuilder
+.. Repositories in welchen sich Quelldateien der Testbuilder befinden (Source-Jar, Filesystem)
+.. optional ein oder mehrere Filter zur Identifikation der relevanten Java-Dateien (anhand eines Namenspattern oder einer Annotation)
+. JUnit Tests
+.. Repositories in welchen sich Quelldateien der JUnit Tests befinden (Source-Jar, Filesystem)
+.. optional ein oder mehrere Filter zur Identifikation der relevanten Java-Dateien (anhand eines Namenspattern oder einer Annotation)
+.. Renderer für das Ziel-Report-Format mit entsprechenden konfigurierbaren Report-Templates
+.. Projektname
+
+Die Konfiguration erfolgt programmatisch unter Verwendung des Builder-Patterns. Folgender Klasse enthält alle notwendigen Konfigurationen zur Erzeugung der Projekt-Test-Dokumentation.
+
+[source,java]
+----
+public class StaticDocGenerator {
+ 
+    public static void main(String[] args) {
+        ParserConfig bCfg = new ParserConfig.Builder()//
+                .addSourceFileRespository(new FileSystemSourceFileRepository(new String[]{"src/test/java/de/micromata/sample/testbuilders","src/test/java/de/micromata/sample/testbuilders2"})) //
+                .build();
+ 
+        ParserConfig tCfg = new ParserConfig.Builder() //
+                .addSourceFileRespository(new FileSystemSourceFileRepository("src/test/java/de/micromata/sample/testcases")) //
+                .projectName("Sample TPSB Project") //
+                .build();
+ 
+        StaticTestDocGenerator docGenerator = new StaticTestDocGenerator(bCfg,
+                tCfg);
+        docGenerator.parseTestBuilders();
+        docGenerator.parseTestCases();
+    }
+}
+----
+
+Standardmäßig wird ein HTML-Report mit einem Standardtemplate erzeugt. Desweiteren werden standardmäßig alle Java-Dateien innerhalb der angegebenen Pfade ausgewertet, d.h.
+
+* für Testbuilder: alle Java-Dateien in src/test/java/de/micromata/sample/testbuilders und src/test/java/de/micromata/sample/testbuilders2 sowie Unterordner
+* für JUnit Tests: alle Java-Dateien in src/test/java/de/micromata/sample/testcases sowie Unterordner
