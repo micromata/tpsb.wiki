@@ -1,0 +1,10 @@
+= tpsb.htmlunit
+
+
+Mit dem Projekt TPSB HtmlUnit kann das HTMLUnit Framework in dem TPSB Framework verwendet werden. 
+
+Mit HtmlUnit können remote Webanwendungen auf der Ebene HTTP/HTML getestet werden.
+Als Library für die HTTP Verbindung wird HTML Unit verwendet http://htmlunit.sourceforge.net/.
+
+
+
