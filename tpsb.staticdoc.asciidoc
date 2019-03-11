@@ -61,3 +61,73 @@ Standardmäßig wird ein HTML-Report mit einem Standardtemplate erzeugt. Desweit
 
 * für Testbuilder: alle Java-Dateien in src/test/java/de/micromata/sample/testbuilders und src/test/java/de/micromata/sample/testbuilders2 sowie Unterordner
 * für JUnit Tests: alle Java-Dateien in src/test/java/de/micromata/sample/testcases sowie Unterordner
+
+=== Konfiguration SourceFileFilter
+
+Anstatt alle Java-Dateien in den angegebenen Odnern zu parsen kann anhand von SourceFileFiltern eine Eingrenzung anhand bestimmter Kriterien erfolgen. Momentan stehen 2 Filter zur Verfügung:
+
+* AnnotationSourceFileFilter: Es werden alle Dateien in der Parserlauf einbezogen, deren Klasse mit einer zu übergebenen Annotation versehen sind
+* MatcherSourceFileFilter: Es werden alle Dateien in der Parserlauf einbezogen deren Klassenname einen Matcher-Ausdruck erfüllt (Genome Matcher Framework)
+
+Es können auch eigene Filter implementiert werden. Diese müssen das Interface de.micromata.tpsb.doc.sources.ISourceFileFilter implementieren.
+Folgend die erweiterte Beispiel-Konfiguration von oben, welche Gebrauch von Filtern macht:
+
+[source,java]
+----
+public class StaticDocGenerator {
+ 
+    public static void main(String[] args) {
+        ParserConfig bCfg = new ParserConfig.Builder()//
+                .addSourceFileRespository(new FileSystemSourceFileRepository("src/test/java")) //
+                .addSourceFileFilter(new MatcherSourceFileFilter("*Builder,*App,*builder")) //
+                .addSourceFileFilter(new AnnotationSourceFileFilter(TpsbBuilder.class)) //
+                .build();
+ 
+        ParserConfig tCfg = new ParserConfig.Builder() //
+                .addSourceFileRespository(new FileSystemSourceFileRepository("src/test/java")) //
+                .addSourceFileFilter(new MatcherSourceFileFilter("*Test,*TestCase")) //
+                .projectName("Sample TPSB Project") //
+                .build();
+ 
+        StaticTestDocGenerator docGenerator = new StaticTestDocGenerator(bCfg,
+                tCfg);
+        docGenerator.parseTestBuilders();
+        docGenerator.parseTestCases();
+    }
+}
+----
+
+Hier wird sowohl für TestBuilder als auch Testcases der Pfad src/test/java verwendet (so wie es in den meisten Projekten wohl sein wird). Eine Unterscheidung zwischen Testbuilder-Dateien und TestCases-Dateien wird anhand der Filter erreicht. Für das Parsen der Testbuilder werden alle Java-Dateien in src/test/java herangezogen, welche mit der Annotation TpsbBuilder versehen sind *oder* deren Class-Name auf "Builder", "App" oder "builder" endet. Als JUnit Tests Sourcen werden alle Klassen herangezogen, welche auf "Test" oder "Testase" enden.
+
+=== Konfiguration SourceFileRepositories
+
+Da nicht alle verwendeten Testbuilder Libraries (z.B. für Stripes, Wicket o.Ä.) lokal auf dem Filesystem vorliegen müssen, werden diese nicht geparst und Aufrufe auf deren Testbuilder-Methoden somit nicht in der statischen Dokuemntation aufgeführt. Abhilfe kann man durch die Konfiguration eines weiteren Repositories schaffen. Liegen die Testbuilder-Libraries als Source-Jars vor so können diese beim Parsen mit einbezogen werden. Hierfür bringt das Projekt neben dem FileSystemSourceFileRepository ein JarSourceFileRepository mit. Dies kann wie folgt verwendet werden:
+
+[source,java]
+----
+public class StaticDocGenerator {
+ 
+    public static void main(String[] args) {
+        ParserConfig bCfg = new ParserConfig.Builder()//
+                .addSourceFileRespository(new FileSystemSourceFileRepository("src/test/java")) //
+                .addSourceFileRespository(new JarSourceFileRepository(new String[]{"dev/libsrc/my-library-sources1.jar", "dev/libsrc/my-library-sources2.jar"})) //
+                .addSourceFileFilter(new MatcherSourceFileFilter("*Builder,*App,*builder")) //
+                .addSourceFileFilter(new AnnotationSourceFileFilter(TpsbBuilder.class)) //
+                .build();
+ 
+        ParserConfig tCfg = new ParserConfig.Builder() //
+                .addSourceFileRespository(new FileSystemSourceFileRepository("src/test/java")) //
+                .addSourceFileFilter(new MatcherSourceFileFilter("*Test,*TestCase")) //
+                .projectName("Sample TPSB Project") //
+                .build();
+ 
+        StaticTestDocGenerator docGenerator = new StaticTestDocGenerator(bCfg,
+                tCfg);
+        docGenerator.parseTestBuilders();
+        docGenerator.parseTestCases();
+    }
+}
+----
+
+Hier weren beim Parsen der Testbuilder zusätzlich zu den im Projekt vorhanden projektspezifischen Testbuildern auch diejenigen aus den Jar-Dateien my-library-sources1.jar und my-library-sources2.jar verwendet.
+Es können auch eigene SourceFileRepositories implementiert werden. Diese müssen das Interface de.micromata.tpsb.doc.sources.ISourceFileRepository implementieren.
